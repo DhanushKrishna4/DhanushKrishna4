@@ -1,0 +1,65 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<!-- The header's lettering, everything in it that does not change from night
+     to night. Rendered once (render.mjs) to overlay.png with a transparent
+     ground; header.py lays it over each night's landscape and adds that
+     night's caption in the space left for it (bottom left). -->
+<style>
+  @font-face { font-family: 'Fraunces'; src: url('../fonts/Fraunces.woff2') format('woff2'); font-weight: 100 900; }
+  @font-face { font-family: 'Mona Sans'; src: url('../fonts/MonaSans.woff2') format('woff2'); font-weight: 200 900; font-stretch: 75% 125%; }
+  @font-face { font-family: 'JetBrains Mono'; src: url('../fonts/JetBrainsMono-Medium.ttf') format('truetype'); font-weight: 500; }
+  :root { --bone: #efe7e2; --red: #ff222c; --deep: #cd0014; }
+  html, body { margin: 0; background: transparent; }
+  #header { position: relative; width: 1000px; height: 400px; overflow: hidden; }
+  #header > * { position: absolute; }
+  /* His monogram, as his projects' favicons draw it. */
+  .mark { left: 40px; top: 36px; width: 30px; height: 30px; }
+  .lockup { left: 40px; top: 104px; display: flex; flex-direction: column; width: 390px; color: var(--bone); text-transform: uppercase; line-height: 0.8; white-space: nowrap; }
+  .lockup span { display: block; overflow: hidden; padding-block: 0.04em; }
+  .lockup b { display: inline-block; font-weight: inherit; }
+  .first { font-family: 'Fraunces'; font-weight: 560; font-variation-settings: 'opsz' 144, 'SOFT' 0, 'WONK' 1; letter-spacing: -0.01em; }
+  .last { font-family: 'Mona Sans'; font-weight: 830; font-stretch: 100%; letter-spacing: -0.015em; }
+  .tagline { left: 41px; font: 500 11px/1 'JetBrains Mono'; letter-spacing: 0.3em; color: var(--bone); }
+  .tick { width: 13px; height: 13px; border: 0 solid var(--deep); }
+  .tick.tl { left: 16px; top: 16px; border-top-width: 1.5px; border-left-width: 1.5px; }
+  .tick.tr { right: 16px; top: 16px; border-top-width: 1.5px; border-right-width: 1.5px; }
+  .tick.bl { left: 16px; bottom: 16px; border-bottom-width: 1.5px; border-left-width: 1.5px; }
+  .tick.br { right: 16px; bottom: 16px; border-bottom-width: 1.5px; border-right-width: 1.5px; }
+</style>
+</head>
+<body>
+<div id="header">
+  <svg class="mark" viewBox="0 0 256 256" aria-hidden="true">
+    <rect width="256" height="256" rx="46" fill="#c1121f"/>
+    <g transform="translate(128 128) scale(1.22) translate(-128 -128)">
+      <path fill="#050508" fill-rule="evenodd" d="M59.44,63.46 L 143.33,63.46 L 156.04,79.6 L 153.98,89.28 L 185.28,63.46 L 224,63.46 L 145.74,128 L 196.57,192.54 L 157.85,192.54 L 137.52,166.72 L 135.46,176.4 L 115.9,192.54 L 32,192.54 Z M78.64,102.19 L 92.33,90.89 L 97.17,90.89 L 81.39,165.11 L 65.26,165.11 Z M107.68,102.19 L 121.37,90.89 L 126.21,90.89 L 110.44,165.11 L 94.3,165.11 Z"/>
+    </g>
+  </svg>
+  <div class="lockup"><span class="first"><b>Dhanush</b></span><span class="last"><b>Krishna</b></span></div>
+  <div class="tagline">MACHINE LEARNING · CYBERSECURITY</div>
+  <i class="tick tl"></i><i class="tick tr"></i><i class="tick bl"></i><i class="tick br"></i>
+</div>
+<script>
+// Fits each line of the lockup to the lockup's width (as the site's header
+// does), puts the tagline under it, and reports where things landed.
+window.ready = (async () => {
+  await document.fonts.load("560 100px 'Fraunces'");
+  await document.fonts.load("830 100px 'Mona Sans'");
+  await document.fonts.load("500 11px 'JetBrains Mono'");
+  await document.fonts.ready;
+  const lockup = document.querySelector('.lockup');
+  for (const line of lockup.querySelectorAll('span')) {
+    const inner = line.querySelector('b');
+    line.style.fontSize = '100px';
+    line.style.fontSize = (100 * lockup.getBoundingClientRect().width) / inner.getBoundingClientRect().width + 'px';
+  }
+  const box = lockup.getBoundingClientRect();
+  document.querySelector('.tagline').style.top = Math.round(box.bottom + 24) + 'px';
+  const r = (s) => { const b = document.querySelector(s).getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom].map(Math.round); };
+  return { lockup: r('.lockup'), tagline: r('.tagline'), mark: r('.mark') };
+})();
+</script>
+</body>
+</html>

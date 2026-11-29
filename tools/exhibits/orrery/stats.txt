@@ -1,0 +1,37 @@
+loaded `trips`: 1000000 rows, 9 columns, 16 row groups, 44.7 MiB
+loaded `boroughs`: 5 rows, 4 columns, 1 row group, 173 B
+loaded `vendors`: 3 rows, 3 columns, 1 row group, 103 B
+region |  trips |           avg_cost
+-------+--------+-------------------
+Inner  | 120833 | 15.440385573477098
+Outer  | 120566 |  14.35317676625239
+Core   |  60202 |  16.74621358094399
+3 rows in 169.465 ms
+
+Sort  rows=3 time=0.001ms (0.0%)  est=3 q-error=1.0x
+     full sort on 1 key(s)
+     why: full sort: no LIMIT above it, so every row has to be ordered
+  -> Project  rows=3 time=0.000ms (0.0%)  est=3 q-error=1.0x
+       region, COUNT(*), AVG((fare + congestion_fee))
+    -> HashAggregate  rows=3 time=31.450ms (18.8%)  est=3 q-error=1.0x
+         hash aggregate on 1 key(s), 2 aggregate(s)
+         why: hash table over 1 group key(s): the input does not arrive sorted on them, so streaming would have to sort first
+      -> HashJoin  rows=301601 time=109.443ms (65.4%)  est=288815 q-error=1.0x
+           INNER hash join on 2 equi-key(s)
+           why: hash join over 2 equality key(s): the inputs are not sorted on them, so a merge would have to sort first. Build side estimated at 10 rows
+        -> Filter  rows=452011 time=1.075ms (0.6%)  est=452500 q-error=1.0x
+             (distance_mi > 2.0)
+          -> Scan  rows=1000000 time=25.052ms (15.0%)  est=1000000 q-error=1.0x row_groups=16/16 scanned
+               table=trips, 5 column(s) pruned, zone maps + blooms on (distance_mi > 2.0)
+               why: full scan: no index on any column the predicate constrains
+        -> NestedLoopJoin  rows=10 time=0.134ms (0.1%)  est=10 q-error=1.0x
+             CROSS nested loop join (no condition)
+             why: nested loop: no join condition, so every pair is a match
+          -> Scan  rows=5 time=0.000ms (0.0%)  est=5 q-error=1.0x row_groups=1/1 scanned
+               table=boroughs, 1 column(s) pruned
+          -> Filter  rows=2 time=0.129ms (0.1%)  est=2 q-error=1.0x
+               (fleet_size > 2000)
+            -> Scan  rows=3 time=0.000ms (0.0%)  est=3 q-error=1.0x row_groups=1/1 scanned
+                 table=vendors, 1 column(s) pruned, zone maps + blooms on (fleet_size > 2000)
+                 why: full scan: no index on any column the predicate constrains
+

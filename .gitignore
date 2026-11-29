@@ -1,0 +1,10 @@
+.DS_Store
+__pycache__/
+.venv/
+node_modules/
+out/
+preview/
+# Build output of the two Rust exporters.
+tools/exhibits/*/export/target/
+# Linear HDR renders: large, and only needed to recompute the difference image.
+*.pfm

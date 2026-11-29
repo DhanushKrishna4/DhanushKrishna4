@@ -1,0 +1,14 @@
+[package]
+name = "escapement-export"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Drives Escapement's simulator through a partition and heal, and records every node's log at three moments, for the profile README's Escapement card."
+
+[dependencies]
+# Escapement's crates, from its checkout next to this repository.
+sim = { path = "../../../../../Escapement/raft-sim/crates/sim" }
+raft = { path = "../../../../../Escapement/raft-sim/crates/raft" }
+kvstore = { path = "../../../../../Escapement/raft-sim/crates/kvstore" }
+
+[workspace]

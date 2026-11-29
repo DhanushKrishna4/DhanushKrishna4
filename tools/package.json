@@ -1,0 +1,10 @@
+{
+  "name": "profile-artwork",
+  "private": true,
+  "type": "module",
+  "description": "Renders the profile README's artwork with the Chrome already on this machine.",
+  "devDependencies": {
+    "puppeteer-core": "^24.0.0",
+    "sharp": "^0.34.0"
+  }
+}

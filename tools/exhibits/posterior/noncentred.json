@@ -1,0 +1,75 @@
+{
+ "run_id": "d3f572af-af37-4aa9-a81b-2e228e3723b0",
+ "status": "complete",
+ "model_hash": "d9829bd0c860b17e13393c4b83b7171f5889e3458cc84a3e6b12babf563935b5",
+ "settings": {
+  "algorithm": "nuts",
+  "chains": 4,
+  "warmup": 1000,
+  "draws": 1000,
+  "seed": 7,
+  "step_size": 0.15,
+  "steps": 10,
+  "max_depth": 7,
+  "target_accept": 0.8,
+  "iterations": 1000,
+  "batch_size": 8,
+  "learning_rate": 0.03,
+  "initialization": "dispersed",
+  "max_seconds": 120,
+  "max_gradient_evaluations": 500000
+ },
+ "stats": {
+  "divergences": 0,
+  "warmup_divergences": 10,
+  "max_depth_events": 0,
+  "warmup_max_depth_events": 0,
+  "acceptance_sum": 6578.221772724898,
+  "transitions": 8000,
+  "retained_transitions": 4000,
+  "elapsed_seconds": 12.335357459494844,
+  "gradient_evaluations": 56619,
+  "mean_acceptance": 0.8222777215906123
+ },
+ "diagnostics": {
+  "status": "assessed",
+  "message": "no disagreement detected; unseen modes remain possible",
+  "parameters": [
+   {
+    "mean": -0.012151144424468952,
+    "sd": 2.9529308454523306,
+    "q05": -4.762185099290391,
+    "q50": -0.007036614806425435,
+    "q95": 4.837926367457837,
+    "rhat": 1.0010725665713944,
+    "rank_rhat": 1.0002177939118118,
+    "folded_rhat": 1.0010725665713944,
+    "ess_bulk": 4786.079979894583,
+    "ess_tail": 2964.9211124467706,
+    "ess_mean": 4767.19137379649,
+    "mcse_mean": 0.04276829953523269,
+    "name": "y",
+    "status": "assessed",
+    "message": "no disagreement detected; unseen modes remain possible"
+   },
+   {
+    "mean": -0.07646972923670263,
+    "sd": 6.7186112125289,
+    "q05": -5.670014550966447,
+    "q50": -0.008773904480413677,
+    "q95": 4.844895817796408,
+    "rhat": 1.0015873601802348,
+    "rank_rhat": 0.9999307903488783,
+    "folded_rhat": 1.0015873601802348,
+    "ess_bulk": 3421.232258121776,
+    "ess_tail": 3038.679227379578,
+    "ess_mean": 3136.2149566225703,
+    "mcse_mean": 0.1199710885945679,
+    "name": "children[0]",
+    "status": "assessed",
+    "message": "no disagreement detected; unseen modes remain possible"
+   }
+  ]
+ },
+ "note": "Trimmed from the CLI output file: every draw is in the CSV next to it."
+}

@@ -1,0 +1,1 @@
+SELECT b.region, count(*) AS trips, avg(t.fare + b.congestion_fee) AS avg_cost FROM trips t JOIN boroughs b ON t.pickup_borough = b.borough JOIN vendors v ON t.vendor = v.vendor_code WHERE t.distance_mi > 2 AND v.fleet_size > 2000 GROUP BY b.region ORDER BY trips DESC;

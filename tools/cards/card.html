@@ -1,0 +1,354 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<!-- One project card: name, what it is, a few measured facts, and on the
+     right the project's own output (see ../exhibits). build.mjs loads this page
+     once per project and calls draw(card, data). -->
+<style>
+  @font-face { font-family: 'Fraunces'; src: url('../fonts/Fraunces.woff2') format('woff2'); font-weight: 100 900; }
+  @font-face { font-family: 'Mona Sans'; src: url('../fonts/MonaSans.woff2') format('woff2'); font-weight: 200 900; font-stretch: 75% 125%; }
+  @font-face { font-family: 'JetBrains Mono'; src: url('../fonts/JetBrainsMono-Regular.ttf') format('truetype'); font-weight: 400; }
+  @font-face { font-family: 'JetBrains Mono'; src: url('../fonts/JetBrainsMono-Medium.ttf') format('truetype'); font-weight: 500; }
+  :root { --bone: #efe7e2; --ash: #8c7d79; --red: #ff222c; --deep: #cd0014; --blood: #7d0010; }
+  html, body { margin: 0; background: #000; }
+  #card { position: relative; width: 1000px; height: 380px; overflow: hidden; background: #000; color: var(--bone); font-family: 'Mona Sans'; }
+  #card > * { position: absolute; }
+  .glow { inset: 0; }
+  .tick { width: 13px; height: 13px; border: 0 solid var(--deep); }
+  .tick.tl { left: 16px; top: 16px; border-top-width: 1.5px; border-left-width: 1.5px; }
+  .tick.tr { right: 16px; top: 16px; border-top-width: 1.5px; border-right-width: 1.5px; }
+  .tick.bl { left: 16px; bottom: 16px; border-bottom-width: 1.5px; border-left-width: 1.5px; }
+  .tick.br { right: 16px; bottom: 16px; border-bottom-width: 1.5px; border-right-width: 1.5px; }
+  .text { left: 44px; top: 42px; width: 318px; height: 296px; display: flex; flex-direction: column; }
+  .title { font-weight: 830; font-stretch: 100%; font-size: 50px; line-height: 0.9; letter-spacing: -0.015em; text-transform: uppercase; margin: 0; white-space: nowrap; }
+  .statement { font-family: 'Fraunces'; font-weight: 400; font-variation-settings: 'opsz' 24, 'SOFT' 0, 'WONK' 0; font-size: 18.5px; line-height: 1.3; margin: 14px 0 0; color: var(--bone); }
+  .facts { margin: auto 0 0; padding: 0; list-style: none; font-size: 13.5px; line-height: 1.4; color: rgba(239, 231, 226, 0.82); }
+  .facts li { padding: 6px 0; border-top: 1px solid rgba(239, 231, 226, 0.12); }
+  .stack { margin-top: 11px; font: 400 11px/1 'JetBrains Mono'; letter-spacing: 0.04em; color: var(--ash); }
+  .exhibit { left: 400px; top: 38px; width: 560px; height: 284px; }
+  .caption { left: 400px; top: 330px; width: 560px; font-size: 11.5px; line-height: 1.35; color: var(--ash); }
+  .exhibit > svg { position: absolute; left: 0; top: 0; }
+  svg text { font-family: 'Mona Sans'; }
+  .mono { font-family: 'JetBrains Mono'; }
+</style>
+</head>
+<body>
+<div id="card">
+  <canvas class="glow" id="glow" width="2000" height="760" style="width:1000px;height:380px"></canvas>
+  <div class="text">
+    <h1 class="title" id="title"></h1>
+    <p class="statement" id="statement"></p>
+    <ul class="facts" id="facts"></ul>
+    <div class="stack" id="stack"></div>
+  </div>
+  <div class="exhibit" id="exhibit"></div>
+  <div class="caption" id="caption"></div>
+  <i class="tick tl"></i><i class="tick tr"></i><i class="tick bl"></i><i class="tick br"></i>
+</div>
+<script>
+const NS = 'http://www.w3.org/2000/svg';
+const EW = 560, EH = 284;
+const C = { bone: '#efe7e2', ash: '#8c7d79', red: '#ff222c', deep: '#cd0014', blood: '#7d0010', dim: 'rgba(239,231,226,0.14)' };
+
+function el(tag, attrs = {}, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (parent) parent.append(e);
+  return e;
+}
+const FS = 1.16;
+function text(parent, x, y, s, attrs = {}) {
+  const a = { fill: C.ash, ...attrs };
+  a['font-size'] = ((attrs['font-size'] || 10) * FS).toFixed(2);
+  const t = el('text', { x, y, ...a }, parent);
+  t.textContent = s;
+  return t;
+}
+function svg() {
+  const s = el('svg', { width: EW, height: EH, viewBox: `0 0 ${EW} ${EH}` });
+  document.getElementById('exhibit').append(s);
+  return s;
+}
+function canvasAt(x, y, w, h, scale = 2) {
+  const c = document.createElement('canvas');
+  c.width = Math.round(w * scale); c.height = Math.round(h * scale);
+  Object.assign(c.style, { position: 'absolute', left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
+  document.getElementById('exhibit').append(c);
+  return c;
+}
+// The same red as the header's landscape, from black up to warm white.
+function ramp(t) {
+  const st = [0, 0.3, 0.6, 0.85, 0.95, 1], cs = [[0, 0, 0], [125, 0, 12], [205, 0, 20], [255, 22, 30], [255, 70, 60], [255, 190, 170]];
+  t = Math.max(0, Math.min(1, t));
+  for (let i = 1; i < st.length; i++) if (t <= st[i]) { const u = (t - st[i - 1]) / (st[i] - st[i - 1]); return cs[i - 1].map((v, j) => Math.round(v + (cs[i][j] - v) * u)); }
+  return cs[cs.length - 1];
+}
+function glow(cx, cy, rx, ry, a) {
+  const g = document.getElementById('glow').getContext('2d');
+  g.save(); g.scale(2, 2); g.translate(cx, cy); g.scale(rx, ry);
+  const r = g.createRadialGradient(0, 0, 0, 0, 0, 1);
+  r.addColorStop(0, `rgba(150,0,12,${a})`); r.addColorStop(0.45, `rgba(90,0,8,${a / 2})`); r.addColorStop(0.72, `rgba(40,0,4,${a / 6})`); r.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = r; g.beginPath(); g.arc(0, 0, 1, 0, Math.PI * 2); g.fill(); g.restore();
+}
+const fmt = (n) => n.toLocaleString('en-US');
+
+// ---------------------------------------------------------------- exhibits --
+const exhibits = {
+  // Class probability of Forge's trained network over the plane, with the
+  // training points it learned from.
+  forge(d) {
+    const g = d.grid, side = EH - 4, ox = EW - side;
+    const c = canvasAt(ox, 0, side, side, 2), ctx = c.getContext('2d'), img = ctx.createImageData(c.width, c.height);
+    const at = (x, y) => g.p1[Math.max(0, Math.min(g.height - 1, y))][Math.max(0, Math.min(g.width - 1, x))];
+    for (let py = 0; py < c.height; py++) for (let px = 0; px < c.width; px++) {
+      const gx = (px + 0.5) / c.width * (g.width - 1), gy = (1 - (py + 0.5) / c.height) * (g.height - 1);
+      const x0 = Math.floor(gx), y0 = Math.floor(gy), fx = gx - x0, fy = gy - y0;
+      const p = at(x0, y0) * (1 - fx) * (1 - fy) + at(x0 + 1, y0) * fx * (1 - fy) + at(x0, y0 + 1) * (1 - fx) * fy + at(x0 + 1, y0 + 1) * fx * fy;
+      // Class 1 a deep red, class 0 black, the decision boundary a bright red line.
+      const edge = Math.exp(-Math.pow((p - 0.5) / 0.03, 2));
+      const r = 70 * p + (255 - 70 * p) * edge, gg = 22 * edge, b = 8 * p + 22 * edge;
+      const i = (py * c.width + px) * 4;
+      img.data[i] = r; img.data[i + 1] = gg; img.data[i + 2] = b; img.data[i + 3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+    const s = svg();
+    const X = (x) => ox + (x - g.x[0]) / (g.x[1] - g.x[0]) * side, Y = (y) => side - (y - g.y[0]) / (g.y[1] - g.y[0]) * side;
+    for (const p of d.samples) el('circle', { cx: X(p.x), cy: Y(p.y), r: 2.3, fill: p.label ? '#ff9a8a' : '#000', stroke: p.label ? 'none' : C.bone, 'stroke-width': 1 }, s);
+    el('rect', { x: ox + 0.5, y: 0.5, width: side - 1, height: side - 1, fill: 'none', stroke: C.dim }, s);
+    // The learning curve: training and validation loss, log scale.
+    const lw = ox - 62, lh = 186, lx = 40, ly = 26;
+    const L = d.losses, smax = L[L.length - 1].step;
+    const floor = Math.min(...L.flatMap((r) => [r.train, r.validation])) * 0.7;
+    const lo = Math.log10(Math.min(floor, 1e-3)), hi = Math.log10(1);
+    const PX = (st) => lx + st / smax * lw, PY = (v) => ly + (hi - Math.log10(Math.max(v, 1e-9))) / (hi - lo) * lh;
+    for (const v of [1, 0.1, 0.01, 0.001].filter((v) => Math.log10(v) >= lo)) {
+      el('line', { x1: lx, x2: lx + lw, y1: PY(v), y2: PY(v), stroke: C.dim }, s);
+      text(s, lx - 6, PY(v) + 3, String(v), { 'text-anchor': 'end', class: 'mono', 'font-size': 8 });
+    }
+    for (const [key, col, dash] of [['train', C.red, 'none'], ['validation', C.bone, '3 3']]) {
+      const pts = [[0, L[0][key]], ...L.map((r) => [r.step, r[key]])];
+      el('path', { d: pts.map(([st, v], i) => `${i ? 'L' : 'M'}${PX(st).toFixed(1)},${PY(v).toFixed(1)}`).join(''), fill: 'none', stroke: col, 'stroke-width': 1.5, 'stroke-dasharray': dash }, s);
+    }
+    text(s, lx, 12, 'LOSS', { class: 'mono', 'font-size': 8.5, 'letter-spacing': 1.2 });
+    text(s, lx + lw, ly + lh + 16, `${fmt(smax)} steps`, { 'text-anchor': 'end', class: 'mono', 'font-size': 8.5 });
+    text(s, lx, ly + lh + 16, '0', { class: 'mono', 'font-size': 8.5 });
+    el('line', { x1: lx, x2: lx + 16, y1: ly + lh + 38, y2: ly + lh + 38, stroke: C.red, 'stroke-width': 1.5 }, s);
+    text(s, lx + 22, ly + lh + 41, 'training', { 'font-size': 10 });
+    el('line', { x1: lx + 82, x2: lx + 98, y1: ly + lh + 38, y2: ly + lh + 38, stroke: C.bone, 'stroke-width': 1.5, 'stroke-dasharray': '3 3' }, s);
+    text(s, lx + 104, ly + lh + 41, 'validation', { 'font-size': 10 });
+  },
+
+  // The three graphs PC-stable cannot separate, and what one experiment did.
+  meridian(d) {
+    const s = svg();
+    const rows = d.candidates.map((g, i) => ({ g, ll: d.log_likelihoods[i], w: d.support[i] }));
+    const pos = { X: 36, Y: 116, Z: 196 };
+    const top = 34, rh = 76;
+    text(s, 0, 12, 'CANDIDATE', { class: 'mono', 'font-size': 8.5, 'letter-spacing': 1.2 });
+    text(s, 260, 12, 'BEFORE', { class: 'mono', 'font-size': 8.5, 'letter-spacing': 1.2 });
+    text(s, 412, 12, `AFTER do(Y = ${d.experiment.intervention.Y.toFixed(2).replace('-', '−')})`, { class: 'mono', 'font-size': 8.5, 'letter-spacing': 0.6 });
+    const defs = el('defs', {}, s);
+    for (const [id, col] of [['ar', C.bone], ['arr', C.red]]) {
+      const m = el('marker', { id, viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' }, defs);
+      el('path', { d: 'M0,1 L9,5 L0,9 z', fill: col }, m);
+    }
+    rows.forEach((r, i) => {
+      const y = top + i * rh + rh / 2;
+      const win = i === 0;
+      const col = win ? C.red : C.bone;
+      if (i) el('line', { x1: 0, x2: EW, y1: top + i * rh, y2: top + i * rh, stroke: C.dim }, s);
+      for (const [a, b] of r.g.directed) {
+        const x1 = pos[a], x2 = pos[b], dir = Math.sign(x2 - x1);
+        el('line', { x1: x1 + dir * 17, x2: x2 - dir * 19, y1: y, y2: y, stroke: col, 'stroke-width': 1.6, 'marker-end': `url(#${win ? 'arr' : 'ar'})` }, s);
+      }
+      for (const [n, x] of Object.entries(pos)) {
+        el('circle', { cx: x, cy: y, r: 15, fill: '#000', stroke: col, 'stroke-width': 1.4 }, s);
+        text(s, x, y + 5, n, { 'text-anchor': 'middle', fill: col, 'font-size': 15, 'font-weight': 600 });
+      }
+      // Before: observationally equivalent, so equal footing.
+      el('rect', { x: 260, y: y - 6, width: 120 / 3, height: 12, fill: 'rgba(239,231,226,0.35)' }, s);
+      text(s, 260 + 120 / 3 + 8, y + 4, '1 / 3', { fill: C.bone, 'font-size': 11 });
+      // After: normalised plug-in likelihood support.
+      const w = r.w, bar = w >= 1e-3 ? 120 * w : 0;
+      if (bar) el('rect', { x: 412, y: y - 6, width: bar, height: 12, fill: C.red }, s);
+      else el('rect', { x: 412, y: y - 6, width: 1.5, height: 12, fill: C.ash }, s);
+      const label = w >= 1e-3 ? w.toFixed(w === 1 ? 0 : 3) : `10^${Math.round(Math.log10(w))}`;
+      const t = text(s, 412 + Math.max(bar, 1.5) + 8, y + 4, '', { fill: win ? C.red : C.bone, 'font-size': 11 });
+      if (label.startsWith('10^')) {
+        t.textContent = '10';
+        const sup = el('tspan', { dy: -5, 'font-size': 8 }, t); sup.textContent = label.slice(3);
+      } else t.textContent = label;
+      text(s, 412, y + 22, `log-likelihood ${r.ll.toFixed(1)}`, { 'font-size': 8.5 });
+    });
+  },
+
+  // The project's own 32 x 32 output: growing, cut, growing back.
+  mycelium(d) {
+    const s = svg();
+    const frames = d.frames, cols = 4, gap = 16, w = 104, rowGap = 34;
+    const left = (EW - (cols * w + (cols - 1) * gap)) / 2 + 40, top = 22;
+    frames.forEach((f, i) => {
+      const r = Math.floor(i / cols), k = i % cols;
+      const x = left + k * (w + gap), y = top + r * (w + rowGap);
+      el('image', { href: f.src, x, y, width: w, height: w, style: 'image-rendering: pixelated' }, s);
+      el('rect', { x: x + 0.5, y: y + 0.5, width: w - 1, height: w - 1, fill: 'none', stroke: f.cut ? C.red : C.dim, 'stroke-dasharray': f.cut ? '3 3' : 'none' }, s);
+      text(s, x + w / 2, y + w + 15, f.cut ? 'half erased' : `step ${f.step}`, { 'text-anchor': 'middle', class: 'mono', 'font-size': 9, fill: f.cut ? C.red : C.ash });
+    });
+    text(s, left - 18, top + w / 2 + 3, 'GROWS', { 'text-anchor': 'end', class: 'mono', 'font-size': 9, fill: C.bone, 'letter-spacing': 1.5 });
+    text(s, left - 18, top + w + rowGap + w / 2 + 3, 'REPAIRS', { 'text-anchor': 'end', class: 'mono', 'font-size': 9, fill: C.red, 'letter-spacing': 1.5 });
+  },
+
+  // Neal's funnel sampled two ways by Posterior's NUTS.
+  posterior(d) {
+    const s = svg();
+    const pw = 262, ph = 214, top = 18, xs = 18, ylo = -11, yhi = 9;
+    const panels = [[0, d.centred, 'CENTRED'], [EW - pw, d.noncentred, 'NON-CENTRED']];
+    for (const [ox, run, name] of panels) {
+      const X = (x) => ox + pw / 2 + (x / xs) * (pw / 2), Y = (y) => top + (yhi - y) / (yhi - ylo) * ph;
+      el('rect', { x: ox, y: top, width: pw, height: ph, fill: 'none', stroke: C.dim }, s);
+      // Where 95% of the true funnel lies: |x| < 1.96 exp(y / 2).
+      for (const sg of [-1, 1]) {
+        let p = '';
+        for (let y = ylo; y <= yhi; y += 0.05) { const x = sg * 1.96 * Math.exp(y / 2); if (Math.abs(x) > xs) continue; p += (p ? 'L' : 'M') + X(x).toFixed(1) + ',' + Y(y).toFixed(1); }
+        el('path', { d: p, fill: 'none', stroke: C.ash, 'stroke-dasharray': '3 3', 'stroke-width': 1 }, s);
+      }
+      const g = el('g', {}, s);
+      for (const [x, y] of run.points) if (Math.abs(x) <= xs) el('circle', { cx: X(x).toFixed(1), cy: Y(y).toFixed(1), r: 1.05, fill: C.red, 'fill-opacity': 0.55 }, g);
+      text(s, ox, top - 6, name, { class: 'mono', 'font-size': 9, fill: C.bone, 'letter-spacing': 1.5 });
+      text(s, ox + pw, top - 6, `y down to ${run.ymin.toFixed(1)}`, { 'text-anchor': 'end', 'font-size': 9.5 });
+      const lines = [`${run.divergences} divergences  ·  R̂ ${run.rhat.toFixed(2)}  ·  ESS ${fmt(Math.round(run.ess))}`, run.verdict];
+      lines.forEach((l, i) => text(s, ox, top + ph + 18 + i * 15, l, { 'font-size': 11, fill: i ? (run.ok ? C.bone : C.red) : C.bone }));
+    }
+  },
+
+  // Every attention head at every generated token.
+  loom(d) {
+    const steps = d.steps, L = d.layers, H = d.heads, n = steps.length;
+    const top = 4, hh = 176, left = 34, w = EW - left;
+    const c = canvasAt(left, top, w, hh, 2), ctx = c.getContext('2d');
+    const cw = c.width / n, ch = c.height / (L * H);
+    steps.forEach((st, i) => st.focus.forEach((v, k) => {
+      const t = Math.pow(Math.max(0, Math.min(1, (v - 0.22) / 0.78)), 1.5);
+      const [r, g, b] = ramp(0.04 + 0.96 * t);
+      ctx.fillStyle = `rgb(${r},${g},${b})`;
+      ctx.fillRect(Math.floor(i * cw), Math.floor(k * ch), Math.ceil(cw) - 1, Math.ceil(ch));
+    }));
+    const s = svg();
+    for (let l = 0; l <= L; l += 6) {
+      const y = top + (l * H) / (L * H) * hh;
+      text(s, left - 6, Math.min(y + 3, top + hh), l === L ? '' : `L${l}`, { 'text-anchor': 'end', class: 'mono', 'font-size': 8 });
+      if (l && l < L) el('line', { x1: left, x2: EW, y1: y, y2: y, stroke: '#000', 'stroke-width': 0.6 }, s);
+    }
+    const cwl = w / n;
+    steps.forEach((st, i) => {
+      const x = left + i * cwl + cwl / 2;
+      const t = text(s, 0, 0, st.text.replace(/\n/g, '⏎').trim() || '␣', { transform: `translate(${x + 3},${top + hh + 8}) rotate(90)`, class: 'mono', 'font-size': 9, fill: C.bone });
+    });
+  },
+
+  // Each node's log at three moments of a partition and heal.
+  escapement(d) {
+    const s = svg();
+    const snaps = d.snapshots, maxLen = Math.max(...snaps.flatMap((sn) => sn.nodes.map((n) => n.terms.length)));
+    const left = 92, cell = Math.min(20, (EW - left - 10) / maxLen), rowh = 10, gapRow = 2;
+    const termCol = (t) => (t === 1 ? C.bone : C.red);
+    const titles = { before: `Before: node ${d.leaderBefore} leads term 1`, split: `Split at tick ${fmt(d.cut_at)}: nodes ${d.minority.join(' and ')} cut off`, after: `Healed at tick ${fmt(d.heal_at)}: every log the same` };
+    let y = 2;
+    for (const sn of snaps) {
+      text(s, 0, y + 9, titles[sn.label], { 'font-size': 10.5, fill: C.bone });
+      y += 15;
+      sn.nodes.forEach((n, r) => {
+        const cut = sn.label === 'split' && d.minority.includes(n.id);
+        text(s, 0, y + rowh - 1.5, `node ${n.id}`, { class: 'mono', 'font-size': 8.5, fill: cut ? C.red : C.ash });
+        text(s, 44, y + rowh - 1.5, n.role === 'leader' ? 'leader' : '', { class: 'mono', 'font-size': 8.5, fill: C.bone });
+        n.terms.forEach((t, k) => {
+          const committed = k + 1 <= n.commit, x = left + k * cell;
+          el('rect', { x: x + 1, y: y + 1, width: cell - 3, height: rowh - 2, fill: committed ? termCol(t) : 'none', stroke: termCol(t), 'stroke-width': 1.2, 'fill-opacity': committed ? (t === 1 ? 0.75 : 0.95) : 0 }, s);
+        });
+        y += rowh + gapRow;
+      });
+      y += 9;
+    }
+    const lx = left;
+    el('rect', { x: lx, y: EH - 12, width: 10, height: 9, fill: C.bone, 'fill-opacity': 0.75 }, s);
+    text(s, lx + 15, EH - 4, 'term 1', { 'font-size': 9.5 });
+    el('rect', { x: lx + 70, y: EH - 12, width: 10, height: 9, fill: C.red }, s);
+    text(s, lx + 85, EH - 4, 'term 2', { 'font-size': 9.5 });
+    el('rect', { x: lx + 140, y: EH - 12, width: 10, height: 9, fill: 'none', stroke: C.bone }, s);
+    text(s, lx + 155, EH - 4, 'not committed', { 'font-size': 9.5 });
+  },
+
+  // The optimized plan as Orrery ran it, with each operator's rows and time.
+  orrery(d) {
+    const s = svg();
+    const ops = d.ops, rowh = 27;
+    const maxMs = Math.max(...ops.map((o) => o.ms));
+    ops.forEach((o, i) => {
+      const y = 8 + i * rowh, x = o.depth * 14;
+      if (o.depth) el('path', { d: `M${x - 11},${y - rowh + 22} V${y + 9} H${x - 3}`, fill: 'none', stroke: C.dim }, s);
+      const name = text(s, x, y + 13, o.op, { 'font-size': 12.5, 'font-weight': 600, fill: o.highlight ? C.red : C.bone });
+      const rows = text(s, 392, y + 13, `${fmt(o.rows)} rows`, { 'text-anchor': 'end', class: 'mono', 'font-size': 9.5, fill: C.bone });
+      const dx = x + name.getComputedTextLength() + 8, room = 392 - rows.getComputedTextLength() - 12 - dx;
+      const det = text(s, dx, y + 13, o.detail, { 'font-size': 9.5 });
+      while (det.getComputedTextLength() > room && det.textContent.length > 4) det.textContent = det.textContent.slice(0, -2).trimEnd() + '…';
+      const bw = Math.max(1.5, (o.ms / maxMs) * 96);
+      el('rect', { x: 404, y: y + 5, width: bw, height: 9, fill: o.ms / maxMs > 0.05 ? C.red : C.ash }, s);
+      text(s, 404 + bw + 6, y + 13, o.ms >= 0.1 ? `${o.ms.toFixed(1)} ms` : '<0.1 ms', { class: 'mono', 'font-size': 9.5 });
+    });
+    const y = 8 + ops.length * rowh + 10;
+    text(s, 0, y + 10, d.note, { 'font-size': 11, fill: C.bone });
+    text(s, 0, y + 28, `${d.total} for the whole query, ${fmt(d.result_rows)} result rows.`, { 'font-size': 11 });
+  },
+
+  // The render, and the same scene on both devices.
+  lucida(d) {
+    const s = svg();
+    const big = EH;
+    el('image', { href: d.hero, x: 0, y: 0, width: big, height: big }, s);
+    const sx = big + 24, th = 80, rowGap = (EH - 3 * th) / 2;
+    const rows = [
+      [d.cpu, 'CPU REFERENCE', ['an independent renderer,', 'same scene and seed'], C.ash],
+      [d.gpu, 'WEBGPU', ['the path tracer itself,', 'on the GPU'], C.ash],
+      [d.diff, 'DIFFERENCE × 40', [`${d.meanRel} mean relative`, `${d.floor} × the noise floor`], C.red],
+    ];
+    rows.forEach(([src, label, lines, col], i) => {
+      const y = i * (th + rowGap);
+      el('image', { href: src, x: sx, y, width: th, height: th }, s);
+      el('rect', { x: sx + 0.5, y: y + 0.5, width: th - 1, height: th - 1, fill: 'none', stroke: C.dim }, s);
+      text(s, sx + th + 12, y + 16, label, { class: 'mono', 'font-size': 8.5, fill: col, 'letter-spacing': 1 });
+      lines.forEach((l, k) => text(s, sx + th + 12, y + 34 + k * 14, l, { 'font-size': 10.5, fill: i === 2 ? C.bone : C.ash }));
+    });
+  },
+};
+
+window.draw = async (card, data) => {
+  document.getElementById('statement').innerHTML = card.statement.replace(/(\S+-\S+)/g, '<span style="white-space:nowrap">$1</span>');
+  const facts = document.getElementById('facts');
+  for (const f of card.facts) { const li = document.createElement('li'); li.textContent = f; facts.append(li); }
+  document.getElementById('stack').textContent = card.stack;
+  document.getElementById('caption').textContent = card.caption;
+  const [gx, gy, rx, ry, a] = card.glow || [680, 180, 360, 230, 0.32];
+  glow(gx, gy, rx, ry, a);
+  await document.fonts.load("830 50px 'Mona Sans'");
+  await document.fonts.load("400 17px 'Fraunces'");
+  await document.fonts.load("400 10px 'JetBrains Mono'");
+  await document.fonts.ready;
+  const title = document.getElementById('title');
+  title.innerHTML = `<span>${card.title}</span>`;
+  const span = title.querySelector('span');
+  let size = 50;
+  title.style.fontSize = size + 'px';
+  while (span.getBoundingClientRect().width > 300 && size > 30) { size -= 1; title.style.fontSize = size + 'px'; }
+  exhibits[card.id](data);
+  // Images inside the exhibit must finish loading before the screenshot.
+  await Promise.all([...document.querySelectorAll('image')].map((im) => new Promise((r) => {
+    const probe = new Image(); probe.onload = probe.onerror = r; probe.src = im.getAttribute('href');
+  })));
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  const t = document.querySelector('.text').getBoundingClientRect(), st = document.getElementById('statement').getBoundingClientRect(), f = facts.getBoundingClientRect();
+  return { statementBottom: Math.round(st.bottom), factsTop: Math.round(f.top), titleWidth: Math.round(document.getElementById('title').getBoundingClientRect().width) };
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+[package]
+name = "loom-export"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Runs a prompt through Loom's own engine and records every attention head at every generated token, for the profile README's Loom card."
+
+[dependencies]
+# Loom's engine, from its checkout next to this repository.
+nano-infer-core = { path = "../../../../../Loom/nano-infer/crates/core" }
+
+[workspace]

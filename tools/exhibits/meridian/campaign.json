@@ -1,0 +1,102 @@
+{
+ "source": "Meridian examples/campaign.json: an actual observe-discover-intervene-update run (seed 7, 800 observations)",
+ "world": "equivalence",
+ "rows": 800,
+ "seed": 7,
+ "pc": {
+  "graph": {
+   "nodes": [
+    "X",
+    "Y",
+    "Z"
+   ],
+   "directed": [],
+   "undirected": [
+    [
+     "X",
+     "Y"
+    ],
+    [
+     "Y",
+     "Z"
+    ]
+   ]
+  },
+  "tests": 6,
+  "type": "CPDAG"
+ },
+ "candidates": [
+  {
+   "nodes": [
+    "X",
+    "Y",
+    "Z"
+   ],
+   "directed": [
+    [
+     "X",
+     "Y"
+    ],
+    [
+     "Y",
+     "Z"
+    ]
+   ],
+   "undirected": []
+  },
+  {
+   "nodes": [
+    "X",
+    "Y",
+    "Z"
+   ],
+   "directed": [
+    [
+     "Y",
+     "X"
+    ],
+    [
+     "Y",
+     "Z"
+    ]
+   ],
+   "undirected": []
+  },
+  {
+   "nodes": [
+    "X",
+    "Y",
+    "Z"
+   ],
+   "directed": [
+    [
+     "Y",
+     "X"
+    ],
+    [
+     "Z",
+     "Y"
+    ]
+   ],
+   "undirected": []
+  }
+ ],
+ "experiment": {
+  "intervention": {
+   "Y": -1.1121868266816903
+  },
+  "n": 100,
+  "score": 0.5810324969543195
+ },
+ "log_likelihoods": [
+  -229.36787170848828,
+  -392.7912097520563,
+  -432.6007366990798
+ ],
+ "support": [
+  1.0,
+  1.0620527149414792e-71,
+  5.458687006721037e-89
+ ],
+ "label": "normalized plug-in likelihood support; not Bayesian posterior probabilities"
+}

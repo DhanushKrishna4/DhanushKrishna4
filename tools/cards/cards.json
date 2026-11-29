@@ -1,0 +1,147 @@
+[
+  {
+    "id": "forge",
+    "title": "Forge",
+    "statement": "A deep-learning framework with its own autodiff, and a compiler from training steps to WebGPU kernels.",
+    "facts": [
+      "A training step: 256 nodes, 86 WGSL kernels",
+      "88 nodes fused; 35,912 bytes of scratch reused",
+      "Checked against PyTorch; never imports it"
+    ],
+    "stack": "Python  NumPy  WebGPU  WGSL",
+    "caption": "Forge's own run: a 2→32→32→2 tanh network, Adam, 2,000 steps on two spirals, 100% validation accuracy. Right: its class probability over the plane, with the training points."
+  },
+  {
+    "id": "meridian",
+    "title": "Meridian",
+    "statement": "Observation alone can't tell these three causal stories apart. One experiment can.",
+    "facts": [
+      "PC-stable: X — Y — Z, directions unknown",
+      "Chosen experiment: do(Y = −1.11), n = 100",
+      "Support afterwards: 1 against 10⁻⁷¹ and 10⁻⁸⁹"
+    ],
+    "stack": "Python  NumPy  SciPy  Pyodide",
+    "caption": "Meridian's own campaign, seed 7, 800 observations. Support is normalised plug-in likelihood, not a Bayesian posterior. The red graph is the one that generated the data.",
+    "glow": [
+      670,
+      170,
+      330,
+      210,
+      0.26
+    ]
+  },
+  {
+    "id": "mycelium",
+    "title": "Mycelium",
+    "statement": "Each cell runs the same tiny network. Together they grow a rosette, and regrow it when it's cut.",
+    "facts": [
+      "One learned rule, 48 → 64 → 16, in 1,024 cells",
+      "Right half erased at step 256, regrown by 512",
+      "Trained in PyTorch, run in the browser by NumPy"
+    ],
+    "stack": "Python  PyTorch  NumPy  Pyodide",
+    "caption": "Mycelium's own run of its trained rosette, seed 123, actual 32 × 32 output. In the frozen evaluation it passes 9 of 9 repair trials and fails the 1,024-step persistence gate.",
+    "glow": [
+      680,
+      150,
+      360,
+      180,
+      0.3
+    ]
+  },
+  {
+    "id": "posterior",
+    "title": "Posterior",
+    "statement": "A probabilistic programming engine with its own NUTS sampler, which flags answers it can't trust.",
+    "facts": [
+      "Neal's funnel, two ways, 4 × 1,000 draws",
+      "Centred: 21 divergences, flagged unreliable",
+      "Non-centred: 0 divergences, sd(y) 2.95 vs 3"
+    ],
+    "stack": "Python  NumPy  SciPy  Pyodide",
+    "caption": "Posterior's own NUTS runs, seed 7. Dashed lines bound 95% of the true funnel; the centred run never reaches its narrow end.",
+    "glow": [
+      680,
+      150,
+      360,
+      200,
+      0.26
+    ]
+  },
+  {
+    "id": "loom",
+    "title": "Loom",
+    "statement": "A Rust engine that runs Qwen2.5-0.5B from its raw GGUF file, in your browser, with no ML libraries.",
+    "facts": [
+      "Weights unpacked bit-exactly against ggml",
+      "Token IDs identical to Hugging Face's",
+      "Every layer checked against PyTorch"
+    ],
+    "stack": "Rust  WebAssembly  GGUF",
+    "caption": "Loom's own greedy generation, asked why gradient descent finds a minimum. Columns are the tokens it wrote; rows are its 336 attention heads, brighter where a head focuses more sharply.",
+    "glow": [
+      680,
+      120,
+      380,
+      170,
+      0.24
+    ]
+  },
+  {
+    "id": "escapement",
+    "title": "Escapement",
+    "statement": "Raft, in a simulator that owns time, the network and randomness: every failure replays exactly.",
+    "facts": [
+      "Five nodes, seed 7, split and healed",
+      "1,190 safety checks, 0 violations",
+      "Client history checked linearizable"
+    ],
+    "stack": "Rust  WebAssembly  TypeScript",
+    "caption": "Escapement's own simulation. Each row is a node's log, each cell an entry. The cut-off leader took eight entries it could never commit; after the heal they were replaced.",
+    "glow": [
+      680,
+      190,
+      360,
+      230,
+      0.22
+    ]
+  },
+  {
+    "id": "orrery",
+    "title": "Orrery",
+    "statement": "A SQL engine from the parser up: cost-based optimizer, Parquet reader, vectorized operators.",
+    "facts": [
+      "Three-table join, 1,000,000 rows, 169 ms",
+      "Row estimates within 5% at every operator",
+      "Zero dependencies in the engine crate"
+    ],
+    "stack": "Rust  WebAssembly  SQL  Parquet",
+    "caption": "Orrery's own plan for the query as it ran: native release build, on the 1,000,000-row taxi table its benchmark generator writes.",
+    "glow": [
+      660,
+      170,
+      360,
+      230,
+      0.24
+    ]
+  },
+  {
+    "id": "lucida",
+    "title": "Lucida",
+    "statement": "A physically based path tracer in WebGPU, checked against its own independent CPU renderer.",
+    "facts": [
+      "Glass and caustics, 16,384 samples a pixel",
+      "Mean relative GPU–CPU difference 2.0 × 10⁻⁴",
+      "0.0046 × the Monte Carlo noise floor: a pass"
+    ],
+    "stack": "WGSL  WebGPU  Rust",
+    "caption": "Lucida's own renders of its glass-box scene: the large one on the GPU; on the right, the scene from both renderers and their difference magnified forty times.",
+    "glow": [
+      540,
+      190,
+      300,
+      230,
+      0.28
+    ]
+  }
+]

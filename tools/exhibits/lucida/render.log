@@ -1,0 +1,30 @@
+geom    10 analytic primitives, 1 lights (no BVH)
+  gpu  done in 4 m 50.5 s
+noise    5.55% mean relative standard error
+         (conservative: the estimate assumes independent samples)
+  wrote glass-hero-gpu.pfm and glass-hero-gpu.png
+geom    10 analytic primitives, 1 lights (no BVH)
+  cpu    8%  cpu   16%  cpu   25%  cpu   33%  cpu   41%  cpu   50%  cpu   58%  cpu   66%  cpu   75%  cpu   83%  cpu   91%  cpu  100%  cpu  done in 1 m 20.3 s
+  wrote glass-check-cpu.pfm and glass-check-cpu.png
+  gpu  done in 8.83 s
+noise    5.65% mean relative standard error
+         (conservative: the estimate assumes independent samples)
+  wrote glass-check-gpu.pfm and glass-check-gpu.png
+
+cpu vs gpu
+  cpu mean radiance   0.997259
+  gpu mean radiance   0.997299
+  energy ratio         1.000040  (gpu/cpu)
+  rmse                 1.339791e-1
+  max abs diff         4.586227e1  at pixel (275, 348)
+  mean relative diff   2.032475e-4
+  measuring the Monte Carlo noise floor (one more cpu render)...
+
+  monte carlo noise floor (same renderer, different seed)
+    rmse               3.978254e0
+    mean relative diff 4.400397e-2
+
+  difference is 0.0046x the noise floor
+  PASS  2.03e-4 mean relative error, 0.0046x the Monte Carlo noise floor.
+        Nothing at this scale can be a light-transport bug: the devices
+        are running the same computation, reassociated.

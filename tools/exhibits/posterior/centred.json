@@ -1,0 +1,75 @@
+{
+ "run_id": "aa6e5ada-c13e-4f32-bc49-9a8e179c3436",
+ "status": "complete",
+ "model_hash": "0740c6ba2d805254f09335aeae45420bced0b28795b678ee4e3a9c2d829cd230",
+ "settings": {
+  "algorithm": "nuts",
+  "chains": 4,
+  "warmup": 1000,
+  "draws": 1000,
+  "seed": 7,
+  "step_size": 0.15,
+  "steps": 10,
+  "max_depth": 7,
+  "target_accept": 0.8,
+  "iterations": 1000,
+  "batch_size": 8,
+  "learning_rate": 0.03,
+  "initialization": "dispersed",
+  "max_seconds": 120,
+  "max_gradient_evaluations": 500000
+ },
+ "stats": {
+  "divergences": 21,
+  "warmup_divergences": 74,
+  "max_depth_events": 3,
+  "warmup_max_depth_events": 64,
+  "acceptance_sum": 6125.845261079912,
+  "transitions": 8000,
+  "retained_transitions": 4000,
+  "elapsed_seconds": 31.600471757235937,
+  "gradient_evaluations": 158845,
+  "mean_acceptance": 0.765730657634989
+ },
+ "diagnostics": {
+  "status": "unreliable",
+  "message": "chains disagree",
+  "parameters": [
+   {
+    "mean": 1.6186678048857475,
+    "sd": 2.025880037638286,
+    "q05": -1.060363400928201,
+    "q50": 1.3399693211192214,
+    "q95": 5.3457041437468265,
+    "rhat": 1.065251350452323,
+    "rank_rhat": 1.065251350452323,
+    "folded_rhat": 1.0225337152859768,
+    "ess_bulk": 50.017405597293276,
+    "ess_tail": 157.16566634127517,
+    "ess_mean": 48.83235095727569,
+    "mcse_mean": 0.2899078054771324,
+    "name": "y",
+    "status": "unreliable",
+    "message": "chains disagree"
+   },
+   {
+    "mean": -0.25823414207511547,
+    "sd": 7.510449375695608,
+    "q05": -8.23171350750773,
+    "q50": -0.0026494950246586926,
+    "q95": 7.51183946622934,
+    "rhat": 1.0341538963580343,
+    "rank_rhat": 1.0000718928262247,
+    "folded_rhat": 1.0341538963580343,
+    "ess_bulk": 2810.0318318811446,
+    "ess_tail": 330.0547994112729,
+    "ess_mean": 3122.7240667890924,
+    "mcse_mean": 0.13439995333006313,
+    "name": "children[0]",
+    "status": "unreliable",
+    "message": "chains disagree"
+   }
+  ]
+ },
+ "note": "Trimmed from the CLI output file: every draw is in the CSV next to it."
+}
