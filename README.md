@@ -72,10 +72,10 @@ The header is drawn again every night. A workflow in this repository trains a ne
 | :--- | :--- |
 | [Nexus](https://github.com/DhanushKrishna4/Nexus) | A private, self-hosted AI workbench, from my cybersecurity internship at exida Middle East |
 | [VoiceGuide AI](https://github.com/DhanushKrishna4/VoiceGuideAI) | A voice-driven travel planner in 15+ languages, built in a team of five |
-| [URL Shortener](https://github.com/DhanushKrishna4/URL-Shortener) | Short links with click counts, as a FastAPI service |
-| [Stock Dashboard](https://github.com/DhanushKrishna4/Stock-Dashboard) | Price history and charts for any stock ticker |
 | [AI Summarizer](https://github.com/DhanushKrishna4/AI-Summarizer) | Three-point summaries of a PDF |
 | [Price Tracker](https://github.com/DhanushKrishna4/Price-Tracker) | Watches a product page for price drops |
+| [Stock Dashboard](https://github.com/DhanushKrishna4/Stock-Dashboard) | Price history and charts for any stock ticker |
+| [URL Shortener](https://github.com/DhanushKrishna4/URL-Shortener) | Short links with click counts, as a FastAPI service |
 
 </details>
 
