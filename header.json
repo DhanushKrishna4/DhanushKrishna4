@@ -1,0 +1,16 @@
+{
+ "seed": 20261205,
+ "loss": 1.227603212016312e-05,
+ "acc": 1.0,
+ "weights": 16002,
+ "descents": 3200000,
+ "grid": 400000,
+ "date": "2026-12-05",
+ "comets": 700,
+ "frames": 64,
+ "seconds": 253.1,
+ "bytes": {
+  "header.webp": 3133048,
+  "header-still.webp": 204664
+ }
+}
